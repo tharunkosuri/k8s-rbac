@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: awscli
+  namespace: roboshop
+spec:
+  serviceAccountName: roboshop-mysql-secret-reader # if no service account then it will run with default service account. Then there will be n o access to AWS secrets manager to fetch the secret
+  containers:
+  - name: awscli
+    image: amazon/aws-cli
+    command: ["sleep", "10000"]

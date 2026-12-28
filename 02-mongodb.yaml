@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: Service # This service is for statefulset application 
+metadata:
+  name: mongodb-headless
+  namespace: roboshop
+spec:
+  clusterIP: None # headless Service: The service which has ClusterIp none is called headless service
+  selector:
+    project: roboshop
+    component: mongodb
+    tier: db
+  ports:
+  - protocol: TCP
+    port: 27017
+    targetPort: 27017
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  namespace: roboshop
+  labels:
+    project: roboshop
+    component: mongodb
+    tier: db
+spec:
+  replicas: 3
+  serviceName: mongodb-headless  # in statefulSet we will give ServiceName also in Yaml
+  selector:
+    matchLabels:
+      project: roboshop
+      component: mongodb
+      tier: db
+  template:
+    metadata:
+      labels:
+        project: roboshop
+        component: mongodb
+        tier: db
+    spec:
+      containers:
+      - name: mongodb
+        image: tharun376/mongodb:1.0.0
+        resourcs:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            cpu: "75m"
+            memory: "150Mi"
+        ports:
+        - containerport: 27017
+        volumeMounts:
+        - name: mongodb-data
+          mountPath: /data/db
+  volumeClaimTemplates:
+  - metadata:
+      name: mongodb-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: roboshop-ebs
+      resources:
+        requests:
+          storage: 3Gi
+---
+apiVersion: v1
+kind: Service # This service is for pod-pod communication
+metadata:
+  name: mongodb
+  namespace: roboshop
+spec:
+  selector:
+    project: roboshop
+    component: mongodb
+    tier: db
+  ports:
+  - protocol: TCP
+    port: 27017
+    targetPort: 27017
+  

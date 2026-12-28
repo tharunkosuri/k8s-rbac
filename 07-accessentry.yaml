@@ -1,0 +1,21 @@
+# An example of cluster config that uses access entries for cluster access management.
+
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: roboshop-dev
+  region: us-east-1
+
+accessConfig:
+  bootstrapClusterCreatorAdminPermissions: false # default is true
+  authenticationMode: API_AND_CONFIG_MAP # aws_auth and API
+  accessEntries:
+    #IAM Role
+    - principalARN: arn:aws:iam::160885265516:role/roboshop-eks-trainee
+      type: STANDARD # optional Type
+      kubernetesGroups: # optional Kubernetes groups
+        - roboshop-trainee # groups can used to give permissions via RBAC
+    - principalARN: arn:aws:iam::160885265516:user/ramesh
+      type: STANDARD # optional Type
+      kubernetesUsername: ramesh # groups can used to give permissions via RBAC
